@@ -9,16 +9,9 @@
 <body class="login-page">
   <div class="login-card">
     <h1>Acceso Cobrador</h1>
-    <p>Selecciona tu oficina e ingresa para gestionar tus clientes, créditos y pagos.</p>
+    <p>Ingresa para gestionar tus clientes, créditos y pagos.</p>
 
     <form id="loginForm" class="login-form">
-      <div class="field-group">
-        <label class="field-label" for="officeId">Oficina</label>
-        <select id="officeId" required>
-          <option value="">Selecciona una oficina</option>
-        </select>
-      </div>
-
       <input type="email" id="email" placeholder="Correo electrónico" required />
       <input type="password" id="password" placeholder="Contraseña" required />
       <button type="submit" class="btn-primary">Ingresar como cobrador</button>
@@ -31,34 +24,18 @@
   <script>
     const form = document.getElementById("loginForm");
     const message = document.getElementById("message");
-    const officeSelect = document.getElementById("officeId");
-
-    async function loadOffices() {
-      try {
-        const data = await apiFetch("/offices/public");
-        const items = data.items || [];
-
-        officeSelect.innerHTML = `
-          <option value="">Selecciona una oficina</option>
-          ${items.map(item => `<option value="${item._id}">${item.name}</option>`).join("")}
-        `;
-      } catch (error) {
-        message.textContent = error.message;
-      }
-    }
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       message.textContent = "";
 
       try {
-        const officeId = document.getElementById("officeId").value;
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value.trim();
 
         const data = await apiFetch("/auth/login", {
           method: "POST",
-          body: JSON.stringify({ officeId, email, password })
+          body: JSON.stringify({ email, password })
         });
 
         if (data.user.role !== "collector") {
@@ -74,8 +51,6 @@
         message.textContent = error.message;
       }
     });
-
-    loadOffices();
   </script>
 </body>
 </html>
